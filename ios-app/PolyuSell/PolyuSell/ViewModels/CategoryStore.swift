@@ -13,6 +13,13 @@ import Supabase
 class CategoryStore {
     var categories: [Category] = []
     var subcategoriesByCategory: [Int: [Subcategory]] = [:]
+    var categoriesForBrowsing: [Category] {
+        categories.filter { $0.slug != "other" }
+    }
+
+    var otherCategoryId: Int? {
+        categories.first(where: { $0.slug == "other" })?.id
+    }
     init(){
         Task{
          try await   load()

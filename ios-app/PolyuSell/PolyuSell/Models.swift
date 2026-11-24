@@ -180,3 +180,23 @@ struct Review: Codable, Identifiable {
     }
 }
 
+enum OfferStatus: String, Codable, Hashable {
+    case pending, accepted, declined
+}
+
+struct OfferPayload: Codable, Hashable {
+    var amount: Double
+    var status: OfferStatus
+    var itemTitle: String
+
+    var jsonString: String {
+        guard let data = try? JSONEncoder().encode(self),
+              let str = String(data: data, encoding: .utf8) else { return "{}" }
+        return str
+    }
+
+    static func parse(_ body: String?) -> OfferPayload? {
+        guard let body, let data = body.data(using: .utf8) else { return nil }
+        return try? JSONDecoder().decode(OfferPayload.self, from: data)
+    }
+}

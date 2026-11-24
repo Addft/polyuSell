@@ -307,6 +307,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSCameraUsageDescription = "PolyuSell uses the camera to capture photos of items you want to sell, and to update your profile avatar.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "PolyuSell uses your location to sort items by distance for face-to-face meet-ups.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "PolyuSell uses your location to sort items by distance for face-to-face meet-ups.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -340,6 +343,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSCameraUsageDescription = "PolyuSell uses the camera to capture photos of items you want to sell, and to update your profile avatar.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "PolyuSell uses your location to sort items by distance for face-to-face meet-ups.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "PolyuSell uses your location to sort items by distance for face-to-face meet-ups.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

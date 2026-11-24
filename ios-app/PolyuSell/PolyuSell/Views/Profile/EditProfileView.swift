@@ -24,6 +24,7 @@ struct EditProfileView: View {
     @State var err = ""
     @State var isAlert = false
     @State var openGallery = false
+    @State var showCamera = false
     var body: some View {
         if let current = profileStore.currentProfile{
          
@@ -36,7 +37,7 @@ struct EditProfileView: View {
                             .overlay {
                                 ZStack{
                                     Circle()
-                                        .fill(Color(.systemBackground))
+                                        .fill(Color(.tertiarySystemBackground))
                                         .frame(width: 60, height: 60)
                                     
                                     Button(action:{isAlert.toggle()}){
@@ -54,14 +55,18 @@ struct EditProfileView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .listRowBackground(Color(.clear))
                 .alert("Update avatar", isPresented: $isAlert) {
-                    Button("Upload from gellery", role: .confirm){
+                    Button("Upload from gallery", role: .confirm) {
                         openGallery.toggle()
                     }
-                    Button("Remove image",role: .destructive){
-                        Task{
+                    Button("Take photo") {
+                        showCamera = true
+                    }
+                    Button("Remove image", role: .destructive) {
+                        Task {
                             await profileStore.removeAvatar(userId: authVM.currentUser?.id)
                         }
                     }
+                    Button("Cancel", role: .cancel) {isAlert.toggle()}
                 }
                 Section(header: Text("Name"), footer: Group{
                     if !nameErr.isEmpty{
@@ -126,6 +131,9 @@ struct EditProfileView: View {
                 await validUsername(current: current)
             }
             .photosPicker(isPresented: $openGallery, selection: $imgItem)
+            .cameraSheet(isPresented: $showCamera) { image in
+                imgData = image.jpegData(compressionQuality: 0.8)
+            }
             .onChange(of: name) { oldValue, newValue in
                 if newValue.isEmpty{
                     nameErr = "Please fill in the name"

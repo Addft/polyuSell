@@ -7,6 +7,8 @@
 
 import Foundation
 import Supabase
+import SwiftUI
+import PhotosUI
 
 enum SupabaseConfig {
     static let client: SupabaseClient = {
@@ -35,3 +37,30 @@ enum SupabaseConfig {
 }
 
 let supabase = SupabaseConfig.client
+
+
+// MARK: - Image helpers
+
+extension UIImage {
+    func resizedJPEG(maxSide: CGFloat = 1600, quality: CGFloat = 0.8) -> Data? {
+        let longest = max(size.width, size.height)
+        guard longest > 0 else { return nil }
+        let scale = min(1, maxSide / longest)
+        let newSize = CGSize(width: size.width * scale, height: size.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: newSize)
+        let resized = renderer.image { _ in
+            draw(in: CGRect(origin: .zero, size: newSize))
+        }
+        return resized.jpegData(compressionQuality: quality)
+    }
+}
+
+extension PhotosPickerItem {
+    func loadJPEGData(maxSide: CGFloat = 1600, quality: CGFloat = 0.8) async -> Data? {
+        guard
+            let raw = try? await loadTransferable(type: Data.self),
+            let ui  = UIImage(data: raw)
+        else { return nil }
+        return ui.resizedJPEG(maxSide: maxSide, quality: quality)
+    }
+}

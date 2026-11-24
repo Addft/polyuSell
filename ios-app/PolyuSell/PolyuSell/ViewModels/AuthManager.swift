@@ -133,7 +133,7 @@ class AuthManager{
     func listenToAuthChanges() async{
         for await (event, session) in supabase.auth.authStateChanges {
             switch event{
-            case .initialSession, .signedIn, .tokenRefreshed:
+            case .initialSession, .signedIn, .tokenRefreshed, .userUpdated:
                 self.isLogin = session != nil
                 self.currentUser = session?.user
                 
@@ -150,6 +150,22 @@ class AuthManager{
         }
     }
     
-    
+    func updatePassword(newPassword: String) async -> String? {
+        do {
+            try await supabase.auth.update(user: UserAttributes(password: newPassword))
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func updateEmail(newEmail: String) async -> String? {
+        do {
+            try await supabase.auth.update(user: UserAttributes(email: newEmail))
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
     
 }

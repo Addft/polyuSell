@@ -4,30 +4,36 @@
 //
 //  Created by HUAHUA on 16/11/2026.
 //
-
+//
 
 import SwiftUI
-// todo: items list, reviews comments
+import Supabase
+
 struct SellerProfileView: View {
     let seller: Profile
     @Environment(ItemStore.self) var itemStore
-    
+
     @State var reviews: [Review] = []
+    @State var items: [Item] = []
     @State var isLoading = false
-    
+
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                // 1. 顶部卖家信息
+            VStack(alignment: .leading, spacing: 24) {
+
+                // ── 1. Header: avatar, name, username ──────────────
                 VStack(spacing: 8) {
                     AvatarView(url: seller.avatarUrl, w: 80, version: seller.updatedAt)
-                    
                     Text(seller.name)
                         .font(.title.bold())
                     Text("@\(seller.username)")
                         .foregroundStyle(.secondary)
-                    
-                    // 评分星星
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top)
+
+                // ── 2. Aggregate rating ────────────────────────────
+                VStack(spacing: 6) {
                     HStack(spacing: 4) {
                         let rounded = seller.averageRating?.rounded(.toNearestOrAwayFromZero) ?? 0
                         ForEach(1...5, id: \.self) { index in
@@ -35,74 +41,92 @@ struct SellerProfileView: View {
                                 .foregroundStyle(Int(rounded) >= index ? .yellow : .secondary)
                         }
                         Text(String(format: "%.1f", seller.averageRating ?? 0))
-                            .font(.subheadline.bold())
-                        Text("(\(seller.ratingCount ?? 0) reviews)")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                            .font(.title3.bold())
+                            .padding(.leading, 4)
                     }
+                    Text("\(seller.ratingCount ?? 0) reviews")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                .padding(.top)
-                
-                // 2. 评论列表
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+                .padding(.horizontal)
+
+                // ── 3. Recent reviews (horizontal) ─────────────────
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Reviews")
+                    Text("Recent Reviews")
                         .font(.headline)
                         .padding(.horizontal)
-                    
+
                     if isLoading {
-                        ProgressView().padding()
+                        ProgressView().padding(.horizontal)
                     } else if reviews.isEmpty {
                         Text("No reviews yet.")
                             .foregroundStyle(.secondary)
-                            .padding()
+                            .padding(.horizontal)
                     } else {
-                        ForEach(reviews) { review in
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack {
-                                    // 评论者头像
-                                    AvatarView(url: review.reviewer?.avatarUrl, w: 30, version: nil)
-                                    Text(review.reviewer?.name ?? "Anonymous")
-                                        .font(.subheadline.bold())
-                                    
-                                    Spacer()
-                                    
-                                    // 评论星级
-                                    HStack(spacing: 2) {
-                                        ForEach(1...5, id: \.self) { i in
-                                            Image(systemName: "star.fill")
-                                                .font(.caption2)
-                                                .foregroundStyle(i <= review.rating ? .yellow : .secondary)
-                                        }
-                                    }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(Array(reviews.prefix(8))) { review in
+                                    ReviewCard(review: review, fixedWidth: 260)
                                 }
-                                
-                                if let comment = review.comment, !comment.isEmpty {
-                                    Text(comment)
-                                        .font(.callout)
-                                }
-                                
-                                Text(review.createdAt.formatted(date: .abbreviated, time: .omitted))
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
                             }
-                            .padding()
-                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
                             .padding(.horizontal)
                         }
                     }
                 }
+
+                // ── 4. Items (horizontal scroll of ItemCard) ───────
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Items")
+                        .font(.headline)
+                        .padding(.horizontal)
+
+                    if isLoading {
+                        ProgressView().padding(.horizontal)
+                    } else if items.isEmpty {
+                        Text("No items for sale.")
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal)
+                    } else {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 12) {
+                                ForEach(items) { item in
+                                    NavigationLink {
+                                        ItemDetailView(item: item)
+                                    } label: {
+                                        ItemCard(item: item)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .padding(.horizontal)
+                        }
+                    }
+                }
+                .padding(.bottom, 30)
             }
         }
         .navigationTitle("Seller Profile")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            isLoading = true
-            do {
-                reviews = try await itemStore.fetchReviews(sellerId: seller.id)
-            } catch {
-                print("Failed to load reviews: \(error)")
-            }
-            isLoading = false
+            await loadData()
         }
+    }
+
+    func loadData() async {
+        isLoading = true
+
+        async let reviewsReq = itemStore.fetchReviews(sellerId: seller.id)
+        async let itemsReq   = itemStore.fetchItemsBySeller(sellerId: seller.id)
+
+        do { reviews = try await reviewsReq }
+        catch { print("Failed to load reviews: \(error)") }
+
+        do { items = try await itemsReq }
+        catch { print("Failed to load items: \(error)") }
+
+        isLoading = false
     }
 }
